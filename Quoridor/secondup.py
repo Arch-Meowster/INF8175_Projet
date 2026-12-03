@@ -146,6 +146,12 @@ def gen_actions_utiles(state, player, remaining_time, time_start, strat):
         victime = state._opponent(state.active_player)
         r, c = state.rep.pawn_positions[victime.id]
 
+        for r, c in state.rep.pawn_positions.values():
+            candidats.update([
+                (r, c - 1, H), (r, c - 2, H), (r - 1, c - 1, H), (r - 1, c - 2, H),
+                (r - 1, c, V), (r - 2, c, V), (r - 1, c - 1, V), (r - 2, c - 1, V),
+            ])
+
         for w in state.rep.walls:
             r, c = w.row, w.col
             if w.orientation == H:
