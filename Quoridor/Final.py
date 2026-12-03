@@ -154,7 +154,7 @@ def distance_reelle(state, joueur):
 def gen_actions_utiles(state, remaining_time, time_start, start):
 
     # Retourne les actions que le minimax va explorer soit tous les déplacements et les murs qui ont des chances de servir à qulque chose.
-    # 
+    
 
     time_left = remaining_time - (time.perf_counter() - time_start)
     candidats = set()
@@ -163,7 +163,9 @@ def gen_actions_utiles(state, remaining_time, time_start, start):
     candidats.update
     murs =[]
     #***(
-    if state.rep.remaining_walls[state.active_player.id] != 0 and time_left > 1.5 and start == False: # S'il reste des murs et s'il reste plus de 5 secondes
+
+    # S'il reste des murs et s'il reste plus de 2 secondes et qu'on est pas dans l'ouverture
+    if state.rep.remaining_walls[state.active_player.id] != 0 and time_left > 2 and start == False: 
         
         victime = state._opponent(state.active_player)
         r, c = state.rep.pawn_positions[victime.id]
