@@ -1,0 +1,4 @@
+﻿Mode;Coups;Temps total (s);Temps moyen par coup (s);Coup le plus long (s);Temps restant (s);Résultat
+Profondeur 3;29;165,9;5,7;32,9;734,1;défaite
+Profondeur 4;30;446,3;14,9;66,8;453,7;arrêt après 30 coups
+Profondeur 5;6;902,2;150,4;495,9;0,0;temps épuisé

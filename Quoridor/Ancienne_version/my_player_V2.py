@@ -46,7 +46,7 @@ def actions_utiles(state: GameStateQuoridor, eloigne):
                 if objet.orientation == 'horizontal':
                     if (colmur == cobjet - 2 or colmur == cobjet + 2) and rowmur == robjet :
                         murs_valides.append(mur)
-                        print(mur.data["destination"])
+                        #print(mur.data["destination"])
                         break
                     if (rowmur == robjet - 1 or rowmur == robjet + 1) and colmur == cobjet:
                         murs_valides.append(mur)
@@ -81,7 +81,7 @@ def actions_utiles(state: GameStateQuoridor, eloigne):
                 if (colmur == cpos or colmur == cpos - 1) and (rowmur == rpos-1 or rowmur == rpos -2):
                     murs_valides.append(mur)
                     break               
-    print(len(tuple(murs_valides) + mouvements))
+    #print(len(tuple(murs_valides) + mouvements))
     return tuple(murs_valides) + mouvements
 
 

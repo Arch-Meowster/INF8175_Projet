@@ -1,0 +1,10 @@
+profondeur,position,config,noeuds,temps_s,valeur,cache_trouve,actions_filtrees,actions_legales,fichier,etape
+5,4,alpha_beta,70391,289.4086,0,0,33,136,fight_157921.json,12
+5,4,alpha_beta_tri,64092,328.2922,0,1,33,136,fight_157921.json,12
+5,4,final,62937,267.9584,0,1,33,136,fight_157921.json,12
+5,7,alpha_beta,108717,373.2399,-11,0,40,115,fight_158038.json,26
+5,7,alpha_beta_tri,93724,311.2952,-11,1,40,115,fight_158038.json,26
+5,7,final,93490,353.5272,-11,1,40,115,fight_158038.json,26
+5,1,alpha_beta,76921,385.6419,3,0,32,109,fight_157846.json,26
+5,1,alpha_beta_tri,43351,141.8723,3,1,32,109,fight_157846.json,26
+5,1,final,43108,107.2303,3,1,32,109,fight_157846.json,26
