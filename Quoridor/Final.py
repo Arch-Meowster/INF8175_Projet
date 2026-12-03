@@ -89,6 +89,7 @@ def evaluer(state, inverse):
 def chemin_adversaire(state, joueur):
 
     # bfs pour trouver le chemin de l'adversaire, utilisé pour générer des murs bloquants
+    # state._shortest_path(joueur) ne donne pas le chemin, seulement la distance, donc on fait un bfs pour trouver le chemin exact.
 
     depart = state.rep.pawn_positions[joueur.id]
     etats = deque([(depart, [depart])])
@@ -135,7 +136,7 @@ def distance_reelle(state, joueur):
 
 
 #-------------------------------------
-# Heuristique
+# Génération d'actions utiles
 # -------------------------------------
 
 
@@ -152,7 +153,7 @@ def distance_reelle(state, joueur):
 
 def gen_actions_utiles(state, remaining_time, time_start, start):
 
-    # Retourne les actions que le minimax va explorer soit tous les déplacements et les murs qui ont des chancesde servir à qulque chose.
+    # Retourne les actions que le minimax va explorer soit tous les déplacements et les murs qui ont des chances de servir à qulque chose.
     # 
 
     time_left = remaining_time - (time.perf_counter() - time_start)
@@ -176,14 +177,14 @@ def gen_actions_utiles(state, remaining_time, time_start, start):
             for w in state._candidate_blocking_walls((r, c), voisine):
                 candidats.add((w.row, w.col, w.orientation))
 
-        # Regarde le chemin de l'adversaire et génère des candidats de placement de murs pour bloquer le chemin
+        # Regarde le chemin de l'adversaire (le nombre de pas de la variable NB_PAS) et génère des candidats de placement de murs pour bloquer le chemin
         for i in range(min(NB_PAS, len(chemin) -1)):
             depart = chemin[i]
             arrivee = chemin[i+1]
             for w in state._candidate_blocking_walls(depart, arrivee):
                 candidats.add((w.row, w.col, w.orientation))
 
-
+        # Regarde les murs déjà placés et génère des candidats de placement de murs autour d'eux pour bloquer le chemin de l'adversaire
         for w in state.rep.walls:
             r, c = w.row, w.col
             if w.orientation == H:
@@ -199,8 +200,9 @@ def gen_actions_utiles(state, remaining_time, time_start, start):
                     (r - 2, c, V), (r + 2, c, V), 
                 ])
 
+        # On ne garde que les murs qui sont légaux et qui sont dans le plateau de jeu
         Wall = actions_quoridor.Wall
-        
+
         if len(candidats) != 0:
         
             for r, c, o in candidats:
@@ -218,7 +220,8 @@ def gen_actions_utiles(state, remaining_time, time_start, start):
                         "type": "vertical" if o == V else "horizontal",
                         "destination": (r, c),
                     }))
-        
+
+    # retourne les murs valides et les mouvements valides
     return mouvements + tuple(murs)
 
 
@@ -229,8 +232,7 @@ def gen_actions_utiles(state, remaining_time, time_start, start):
 
 def minimax(self, state, my_player : bool, alpha, beta, depth, inverse, player, remaining_time, time_start, start, max_depth, cache_etats):
 
-    #Winner?
-
+    # On regarde si on a un gagnant, si on a atteint la profondeur maximale ou si on peut continuer à explorer les coups possibles.
     if state._goal_reached(state.rep, state.players[0]):
         if inverse == -1:
             return (-100 - depth, None, {})
@@ -244,15 +246,14 @@ def minimax(self, state, my_player : bool, alpha, beta, depth, inverse, player, 
             return ( 100 + depth, None, {})
 
 
-    #Depth reached?
+    # On retourne le score de l'heuristique si on a atteint la profondeur maximale.
 
     elif depth == 0:
         return (evaluer(state, inverse), None, {})
 
     
 
-    #Iterate
-
+    # Sinon on explore les coups possibles et on applique l'algorithme minimax avec élagage alpha-beta.
     else:
 
         minimum = 1000
@@ -276,17 +277,21 @@ def minimax(self, state, my_player : bool, alpha, beta, depth, inverse, player, 
         
         actions = [(e[2], s) for s, e in connus] + [(a, None) for a in reste]
         #***)
+        
+        # On va stocker les états visités dans un dictionnaire et dans une liste pour éviter de recalculer les mêmes états plusieurs fois.
         cache_tree = {}
-        liste_cache_tree = []        
+        liste_cache_tree = []
+
+        # On explore les acions possible 
         for action, enfant in actions:
-            if enfant is None:                       # not pre-generated: pay for it now, lazily
+            if enfant is None:                       
                 enfant = state.apply_action(action)
                 cache_dropper = None
             else:
                 cache_dropper = cache_etats.get(enfant)[0]
             wallcount = len(enfant.rep.walls)
 
-            # La clé contient l'état ET le joueur dont c'est le tour
+            # La clé contient l'état et le joueur dont c'est le tour
             cle = (enfant, enfant.active_player.id)
 
             if wallcount not in self._flat_cache:
@@ -298,6 +303,7 @@ def minimax(self, state, my_player : bool, alpha, beta, depth, inverse, player, 
                 entree = self._flat_cache[wallcount][cle]
                 if entree[2] >= depth - 1:
                     deja_calcule = True
+
 
             if deja_calcule:
                 sous_cache = entree[0]
